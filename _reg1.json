@@ -1,0 +1,7 @@
+{
+  "name": "Test Student One",
+  "email": "student1@university.edu",
+  "password": "pass123",
+  "studentId": "STU001",
+  "department": "CSE"
+}

@@ -1,29 +1,37 @@
 {
-  "name": "campus-swap",
-  "private": true,
-  "version": "0.0.0",
+  "name": "campusswap-server",
+  "version": "1.0.0",
+  "description": "Express backend for CampusSwap student marketplace",
   "type": "module",
+  "main": "src/server.js",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "migrate:up": "migrate-mongo up --file migrate-mongo-config.cjs",
+    "migrate:down": "migrate-mongo down --file migrate-mongo-config.cjs",
+    "migrate:status": "migrate-mongo status --file migrate-mongo-config.cjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "seed": "node seeds/seed.js"
   },
   "dependencies": {
-    "@neon/config": "^1.14.18",
-    "@neon/env": "^2.1.21",
-    "axios": "^1.22.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.4"
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "drizzle-orm": "^0.45.4",
+    "express": "^4.21.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.8.0",
+    "morgan": "^1.10.0",
+    "pg": "^8.11.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "oxlint": "^1.88.0",
-    "tailwindcss": "^4.3.3",
-    "vite": "^8.3.4"
+    "drizzle-kit": "^0.31.11",
+    "migrate-mongo": "^11.0.0"
+  },
+  "overrides": {
+    "mongodb": "^6.22.0"
   }
 }
