@@ -1,0 +1,988 @@
+{
+  "info": {
+    "name": "CampusSwap API",
+    "description": "Complete Postman collection for the CampusSwap student marketplace backend API built on Neon PostgreSQL with Express.js.\n\nBase URL: http://localhost:5000\nAuth: JWT Bearer token (set the `token` collection/environment variable after logging in).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_variable_scope": "collection",
+    "_postman_exported_at": "2026-12-10T23:49:00Z",
+    "_postman_exported_using": "Postman/11.0.0"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "health"]
+            },
+            "description": "Verify the API server is running and database is connected."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.status', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('status', 'ok');",
+                  "});",
+                  "pm.test('Response has data.timestamp', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('timestamp').that.is.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/categories",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "categories"]
+            },
+            "description": "List all product categories (books, electronics, calculators, accessories)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.categories array', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('categories').that.is.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Student\",\n  \"email\": \"alice@university.edu\",\n  \"password\": \"password123\",\n  \"studentId\": \"S100\",\n  \"department\": \"Computer Science\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "register"]
+            },
+            "description": "Create a new student account. Returns a JWT access token."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.user', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('user').that.is.an('object');",
+                  "});",
+                  "pm.test('Response has data.token', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('token').that.is.a('string');",
+                  "});",
+                  "pm.test('User has required fields', function () {",
+                  "  const user = pm.response.json().data.user;",
+                  "  pm.expect(user).to.have.property('id');",
+                  "  pm.expect(user).to.have.property('name');",
+                  "  pm.expect(user).to.have.property('email');",
+                  "  pm.expect(user).to.have.property('studentId');",
+                  "  pm.expect(user).to.have.property('department');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@university.edu\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Authenticate a student and receive a JWT access token."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.user', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('user').that.is.an('object');",
+                  "});",
+                  "pm.test('Response has data.token', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('token').that.is.a('string');",
+                  "});",
+                  "pm.test('User has required fields', function () {",
+                  "  const user = pm.response.json().data.user;",
+                  "  pm.expect(user).to.have.property('id');",
+                  "  pm.expect(user).to.have.property('name');",
+                  "  pm.expect(user).to.have.property('email');",
+                  "  pm.expect(user).to.have.property('studentId');",
+                  "  pm.expect(user).to.have.property('department');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token obtained from login/register"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "me"]
+            },
+            "description": "Get the profile of the currently authenticated user. Requires a valid JWT token."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.user', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('user').that.is.an('object');",
+                  "});",
+                  "pm.test('User has required fields', function () {",
+                  "  const user = pm.response.json().data.user;",
+                  "  pm.expect(user).to.have.property('id');",
+                  "  pm.expect(user).to.have.property('name');",
+                  "  pm.expect(user).to.have.property('email');",
+                  "  pm.expect(user).to.have.property('studentId');",
+                  "  pm.expect(user).to.have.property('department');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products?search=calculus&category=books&sort=price-low&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "products"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "calculus",
+                  "description": "Search term matched against title and description"
+                },
+                {
+                  "key": "category",
+                  "value": "books",
+                  "description": "Category slug filter (books, electronics, calculators, accessories)"
+                },
+                {
+                  "key": "sort",
+                  "value": "price-low",
+                  "description": "Sort order: price-low, price-high, or default (newest first)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number for pagination"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (max 100)"
+                }
+              ]
+            },
+            "description": "List active products with optional search, category filter, sort, and pagination."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.products array', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('products').that.is.an('array');",
+                  "});",
+                  "pm.test('Response has data.pagination', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('pagination').that.is.an('object');",
+                  "});",
+                  "pm.test('Pagination has required fields', function () {",
+                  "  const p = pm.response.json().data.pagination;",
+                  "  pm.expect(p).to.have.property('page');",
+                  "  pm.expect(p).to.have.property('limit');",
+                  "  pm.expect(p).to.have.property('total');",
+                  "  pm.expect(p).to.have.property('totalPages');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "products", "1"]
+            },
+            "description": "Retrieve a single product by its ID, including seller and category details."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.product', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('product').that.is.an('object');",
+                  "});",
+                  "pm.test('Product has required fields', function () {",
+                  "  const p = pm.response.json().data.product;",
+                  "  pm.expect(p).to.have.property('id');",
+                  "  pm.expect(p).to.have.property('title');",
+                  "  pm.expect(p).to.have.property('description');",
+                  "  pm.expect(p).to.have.property('price');",
+                  "  pm.expect(p).to.have.property('condition');",
+                  "  pm.expect(p).to.have.property('image');",
+                  "  pm.expect(p).to.have.property('categoryId');",
+                  "  pm.expect(p).to.have.property('sellerId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Calculus Textbook\",\n  \"description\": \"Like new calculus book, 8th edition\",\n  \"price\": 1200,\n  \"condition\": \"Like New\",\n  \"image\": \"/books.jpg\",\n  \"categoryId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/products",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "products"]
+            },
+            "description": "Create a new product listing. Requires authentication. categoryId must reference an existing category."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.product', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('product').that.is.an('object');",
+                  "});",
+                  "pm.test('Product has required fields', function () {",
+                  "  const p = pm.response.json().data.product;",
+                  "  pm.expect(p).to.have.property('id');",
+                  "  pm.expect(p).to.have.property('title');",
+                  "  pm.expect(p).to.have.property('description');",
+                  "  pm.expect(p).to.have.property('price');",
+                  "  pm.expect(p).to.have.property('condition');",
+                  "  pm.expect(p).to.have.property('image');",
+                  "  pm.expect(p).to.have.property('categoryId');",
+                  "  pm.expect(p).to.have.property('sellerId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Calculus Textbook - Updated\",\n  \"price\": 1100,\n  \"condition\": \"Good\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/products/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "products", "1"]
+            },
+            "description": "Update an existing product. Only the seller can edit their own listings."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.product', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('product').that.is.an('object');",
+                  "});",
+                  "pm.test('Product has required fields', function () {",
+                  "  const p = pm.response.json().data.product;",
+                  "  pm.expect(p).to.have.property('id');",
+                  "  pm.expect(p).to.have.property('title');",
+                  "  pm.expect(p).to.have.property('description');",
+                  "  pm.expect(p).to.have.property('price');",
+                  "  pm.expect(p).to.have.property('condition');",
+                  "  pm.expect(p).to.have.property('image');",
+                  "  pm.expect(p).to.have.property('categoryId');",
+                  "  pm.expect(p).to.have.property('sellerId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "products", "1"]
+            },
+            "description": "Delete a product listing. Only the seller can delete their own listings."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.id', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('id');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark Product as Sold",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products/1/sold",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "products", "1", "sold"]
+            },
+            "description": "Mark a product as sold. Only the seller can mark their own listings as sold."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.product', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('product').that.is.an('object');",
+                  "});",
+                  "pm.test('Product has required fields', function () {",
+                  "  const p = pm.response.json().data.product;",
+                  "  pm.expect(p).to.have.property('id');",
+                  "  pm.expect(p).to.have.property('title');",
+                  "  pm.expect(p).to.have.property('description');",
+                  "  pm.expect(p).to.have.property('price');",
+                  "  pm.expect(p).to.have.property('condition');",
+                  "  pm.expect(p).to.have.property('image');",
+                  "  pm.expect(p).to.have.property('categoryId');",
+                  "  pm.expect(p).to.have.property('sellerId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Favorites",
+      "item": [
+        {
+          "name": "Add Product to Favorites",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"productId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/favorites",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "favorites"]
+            },
+            "description": "Add a product to the authenticated user's favorites."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.userId', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('userId');",
+                  "});",
+                  "pm.test('Response has data.productId', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('productId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get User's Favorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/favorites",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "favorites"]
+            },
+            "description": "Retrieve all favorited products for the authenticated user."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.favorites array', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('favorites').that.is.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check if Product is Favorited",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/favorites/1/check",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "favorites", "1", "check"]
+            },
+            "description": "Check whether a product is in the authenticated user's favorites."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.favorited boolean', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('favorited').that.is.a('boolean');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Product from Favorites",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/favorites/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "favorites", "1"]
+            },
+            "description": "Remove a product from the authenticated user's favorites."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.userId', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('userId');",
+                  "});",
+                  "pm.test('Response has data.productId', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('productId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inquiries",
+      "item": [
+        {
+          "name": "Send Product Inquiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"buyerId\": 1,\n  \"message\": \"Is this item still available?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/inquiries",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "inquiries"]
+            },
+            "description": "Send an inquiry/message about a product to its seller. Requires authentication."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.inquiry', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('inquiry').that.is.an('object');",
+                  "});",
+                  "pm.test('Inquiry has required fields', function () {",
+                  "  const i = pm.response.json().data.inquiry;",
+                  "  pm.expect(i).to.have.property('id');",
+                  "  pm.expect(i).to.have.property('productId');",
+                  "  pm.expect(i).to.have.property('buyerId');",
+                  "  pm.expect(i).to.have.property('message');",
+                  "  pm.expect(i).to.have.property('status');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get User's Inquiries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/inquiries",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "inquiries"]
+            },
+            "description": "Retrieve inquiries for the authenticated user (as buyer or seller)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.inquiries array', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('inquiries').that.is.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Inquiry Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "JWT Bearer token"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"accepted\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/inquiries/1/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "inquiries", "1", "status"]
+            },
+            "description": "Update an inquiry status (pending, accepted, rejected). Only the seller can update status."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has success field', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('success').that.is.true;",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "  pm.expect(pm.response.json()).to.have.property('message').that.is.a('string');",
+                  "});",
+                  "pm.test('Response has data.inquiry', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('inquiry').that.is.an('object');",
+                  "});",
+                  "pm.test('Inquiry has required fields', function () {",
+                  "  const i = pm.response.json().data.inquiry;",
+                  "  pm.expect(i).to.have.property('id');",
+                  "  pm.expect(i).to.have.property('productId');",
+                  "  pm.expect(i).to.have.property('buyerId');",
+                  "  pm.expect(i).to.have.property('message');",
+                  "  pm.expect(i).to.have.property('status');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string",
+      "description": "Base URL of the CampusSwap backend API"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "JWT access token obtained from login/register. Set this manually or via the login response."
+    },
+    {
+      "key": "productId",
+      "value": "1",
+      "type": "string",
+      "description": "Example product ID for path parameters"
+    },
+    {
+      "key": "inquiryId",
+      "value": "1",
+      "type": "string",
+      "description": "Example inquiry ID for path parameters"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string",
+      "description": "Example user ID for request bodies"
+    }
+  ]
+}

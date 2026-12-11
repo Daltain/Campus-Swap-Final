@@ -1,0 +1,68 @@
+erDiagram
+    USERS ||--o{ PRODUCTS : "sellerId"
+    CATEGORIES ||--o{ PRODUCTS : "categoryId"
+    USERS }|--o{ FAVORITES : "userId"
+    PRODUCTS }|--o{ FAVORITES : "productId"
+    USERS ||--o{ INQUIRIES : "buyerId"
+    PRODUCTS ||--o{ INQUIRIES : "productId"
+
+    USERS {
+        serial id PK
+        text name
+        text email UK
+        text password
+        text student_id
+        text department
+        user_role_enum role
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CATEGORIES {
+        serial id PK
+        text name
+        text slug UK
+        text description
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PRODUCTS {
+        serial id PK
+        text title
+        text description
+        numeric price
+        product_condition_enum condition
+        text image
+        integer seller_id FK
+        integer category_id FK
+        product_status_enum status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    FAVORITES {
+        serial id PK
+        integer user_id FK
+        integer product_id FK
+        timestamp created_at
+        unique(user_id, product_id)
+    }
+
+    CONTACT_MESSAGES {
+        serial id PK
+        text name
+        text email
+        text subject
+        text message
+        timestamp created_at
+    }
+
+    INQUIRIES {
+        serial id PK
+        integer product_id FK
+        integer buyer_id FK
+        text message
+        inquiry_status_enum status
+        timestamp created_at
+    }
